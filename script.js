@@ -1,63 +1,52 @@
-// Fade-in on scroll
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
-}, { threshold: 0.15 });
-document.querySelectorAll('.cr-members').forEach(el => io.observe(el));
+{
+  // スマホメニュー
+  const btn = document.getElementById('menu-btn');
+  const nav = document.getElementById('nav');
+  const setMenu = (open) => {
+    nav.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+  };
+  btn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-// Member parallax
-document.querySelectorAll('.cr-card').forEach(card => {
-  const img = card.querySelector('.cr-card__art img');
-  if(!img) return;
-  const maxMove = 10, maxTilt = 3;
-  card.addEventListener('mousemove', (e) => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    img.style.transform = `translate(${x*maxMove}px, ${-y*maxMove}px) rotate(${x*maxTilt}deg) scale(1.03)`;
-  });
-  card.addEventListener('mouseleave', () => { img.style.transform = ''; });
-});
-
-// Single-line NAV auto-fit
-function fitHeaderNav(){
-  const header = document.querySelector('.header');
-  const nav = header?.querySelector('.nav');
-  const logo = header?.querySelector('.logo');
-  if(!header || !nav || !logo) return;
-  document.documentElement.style.setProperty('--nav-font','15px');
-  document.documentElement.style.setProperty('--nav-gap','22px');
-  const cs = getComputedStyle(header);
-  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-  const available = Math.max(0, header.clientWidth - logo.getBoundingClientRect().width - padX - 8);
-  let attempts = 0;
-  while (attempts < 10 && nav.scrollWidth > available) {
-    attempts++;
-    const curFont = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-font'))||15;
-    const curGap  = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-gap'))||22;
-    const nextFont = Math.max(9, curFont*0.9);
-    const nextGap  = Math.max(4, curGap*0.9);
-    document.documentElement.style.setProperty('--nav-font', nextFont+'px');
-    document.documentElement.style.setProperty('--nav-gap',  nextGap +'px');
+  // スクロールで出現
+  const sections = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); revealObs.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    sections.forEach((s) => revealObs.observe(s));
+  } else {
+    sections.forEach((s) => s.classList.add('is-in'));
   }
-}
-window.addEventListener('load', fitHeaderNav);
-window.addEventListener('resize', fitHeaderNav);
 
-// Neon logo controller
-(function(){
-  const wrap = document.querySelector('.hero--logo .neon-wrap');
-  const logo = document.querySelector('.hero--logo .brand-logo');
-  if(!wrap || !logo) return;
-  wrap.style.animationDuration = (10 + Math.random()*6).toFixed(1) + 's';
-  wrap.style.animationDelay = (Math.random()*2).toFixed(2) + 's';
-  setInterval(() => {
-    logo.classList.add('is-bright');
-    setTimeout(()=>logo.classList.remove('is-bright'), 160 + Math.random()*200);
-  }, 2500 + Math.random()*2500);
-  setInterval(() => {
-    const dx = (Math.random() - .5) * 0.6;
-    const dy = (Math.random() - .5) * 0.6;
-    logo.style.transform = `translate(${dx}px, ${dy}px)`;
-    setTimeout(()=>{ logo.style.transform = ''; }, 80);
-  }, 1400 + Math.random()*1800);
-})();
+  // いま見ているセクションのナビに印
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const navObs = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      links.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section[id]').forEach((s) => navObs.observe(s));
+
+  // 動画：押されたときだけプレーヤーを読み込む
+  document.querySelectorAll('.video').forEach((v) => {
+    v.addEventListener('click', () => {
+      const id = v.dataset.id;
+      const f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1';
+      f.title = v.getAttribute('aria-label') || 'YouTube';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      const box = document.createElement('div');
+      box.className = 'video';
+      box.append(f);
+      v.replaceWith(box);
+    }, { once: true });
+  });
+}
