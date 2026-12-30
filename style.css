@@ -72,7 +72,7 @@ ul{list-style:none;margin:0;padding:0}
 .hero-copy{margin:18px 0 0;font:clamp(20px,3.6vw,30px)/1.4 var(--f-pop)}
 .tagline{margin:4px 0 0;font-weight:800}
 .hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
-.hero-team-art{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto;width:100%}
+.hero-team-art{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto;width:100%}
 .hero-team-art li{border:var(--line);border-radius:16px;overflow:hidden;box-shadow:4px 4px 0 var(--deep);background:var(--white)}
 .hero-team-art li:nth-child(odd){transform:rotate(-4deg)}
 .hero-team-art li:nth-child(even){transform:rotate(3deg) translateY(10px)}
@@ -86,8 +86,10 @@ ul{list-style:none;margin:0;padding:0}
   .hero-text{text-align:left}
   .hero-logo{align-items:flex-start}
   .hero-btns{justify-content:flex-start}
-  .hero-team-art{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:440px}
-  .hero-team-art li:nth-child(even){transform:rotate(3deg) translateY(28px)}
+  .hero-team-art{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;max-width:500px}
+  .hero-team-art li{grid-column:span 2}
+  .hero-team-art li:nth-child(4){grid-column:2/span 2}
+  .hero-team-art li:nth-child(even){transform:rotate(3deg) translateY(12px)}
 }
 @keyframes bounce{0%{transform:translateY(0) scale(1.08,.9)}15%{transform:translateY(-6px) scale(1)}100%{transform:translateY(-70px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -148,6 +150,8 @@ ul{list-style:none;margin:0;padding:0}
 
 /* ===== MEMBER ===== */
 .member-list{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+/* 奇数人のとき、最後の1人は中央に置く */
+@media (min-width:1050px){.member:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 15px)}}
 .member{display:grid;grid-template-columns:minmax(0,1fr);border:var(--line);border-radius:28px;overflow:hidden;box-shadow:8px 8px 0 var(--deep);transition:transform .2s}
 .member[data-c=yellow]{background:var(--yellow)}
 .member[data-c=purple]{background:var(--lav)}
